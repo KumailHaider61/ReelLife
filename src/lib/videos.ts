@@ -1,9 +1,8 @@
-
 import type { Video } from './types';
 
 export const dummyVideos: Video[] = [
     {
-      id: "1",
+      id: "vid_1",
       src: "https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-floral-summery-dress-walking-in-a-meadow-51147-large.mp4",
       caption: "Walking in a meadow 🌸 #summer #nature",
       user: {
@@ -14,7 +13,7 @@ export const dummyVideos: Video[] = [
       comments: 123,
     },
     {
-      id: "2",
+      id: "vid_2",
       src: "https://assets.mixkit.co/videos/preview/mixkit-waves-coming-to-the-shore-of-a-beach-at-dusk-50920-large.mp4",
       caption: "Peaceful waves at dusk 🌅 #beach #sunset",
       user: {
@@ -25,7 +24,7 @@ export const dummyVideos: Video[] = [
       comments: 432,
     },
     {
-      id: "3",
+      id: "vid_3",
       src: "https://assets.mixkit.co/videos/preview/mixkit-woman-running-on-the-sand-of-the-beach-at-sunset-50915-large.mp4",
       caption: "Beach run! 🏃‍♀️ #fitness #ocean",
       user: {
@@ -36,7 +35,7 @@ export const dummyVideos: Video[] = [
       comments: 212,
     },
     {
-      id: "4",
+      id: "vid_4",
       src: "https://assets.mixkit.co/videos/preview/mixkit-surfer-celebrating-in-the-water-50921-large.mp4",
       caption: "Caught a great wave today! 🏄‍♂️ #surfing #goodvibes",
       user: {
@@ -47,4 +46,3 @@ export const dummyVideos: Video[] = [
       comments: 654,
     },
   ];
-

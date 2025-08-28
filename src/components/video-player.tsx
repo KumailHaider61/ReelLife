@@ -4,13 +4,30 @@ import type { Video } from "@/lib/types";
 import { Heart, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
+import { useEffect, useRef } from "react";
 
 interface VideoPlayerProps {
     video: Video;
-    videoRef: (el: HTMLVideoElement | null) => void;
+    isPlaying: boolean;
 }
 
-export default function VideoPlayer({ video, videoRef }: VideoPlayerProps) {
+export default function VideoPlayer({ video, isPlaying }: VideoPlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (isPlaying) {
+      videoRef.current?.play().catch(err => {
+        console.error("Video play failed:", err);
+      });
+    } else {
+      videoRef.current?.pause();
+      if(videoRef.current) {
+        // Resetting currentTime can be useful, but let's see if pausing is enough first
+        // videoRef.current.currentTime = 0;
+      }
+    }
+  }, [isPlaying]);
+
   return (
     <div className="relative h-full w-full bg-black">
       <video
