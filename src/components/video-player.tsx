@@ -6,24 +6,30 @@ import { Heart, MessageCircle, Play, Pause } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
-export default function VideoPlayer({ video }: { video: Video }) {
+interface VideoPlayerProps {
+    video: Video;
+    isFirst: boolean;
+}
+
+export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(isFirst); // Autoplay first video
   const observerRef = useRef<IntersectionObserver | null>(null);
+
+  const togglePlay = () => {
+    const videoElement = videoRef.current;
+    if (videoElement) {
+      if (videoElement.paused) {
+        videoElement.play().catch(() => setIsPlaying(false));
+      } else {
+        videoElement.pause();
+      }
+    }
+  };
 
   useEffect(() => {
     const videoElement = videoRef.current;
     if (!videoElement) return;
-
-    // Function to attempt to play the video
-    const attemptPlay = () => {
-      videoElement.play().then(() => {
-        setIsPlaying(true);
-      }).catch(error => {
-        // Autoplay was prevented.
-        setIsPlaying(false);
-      });
-    };
 
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
@@ -32,26 +38,26 @@ export default function VideoPlayer({ video }: { video: Video }) {
     videoElement.addEventListener('pause', handlePause);
     
     // Set up the observer to play/pause when scrolling
-    if (observerRef.current) {
-        observerRef.current.disconnect();
-    }
-    
     observerRef.current = new IntersectionObserver(
         ([entry]) => {
             if (entry.isIntersecting) {
-                attemptPlay();
+                // Use a timeout to ensure the snap has completed
+                setTimeout(() => {
+                    videoElement.play().catch(() => setIsPlaying(false));
+                }, 150)
             } else {
                 videoElement.pause();
+                videoElement.currentTime = 0; // Reset video on scroll away
             }
         },
-        { threshold: 0.5 } // Trigger when 50% of the video is visible
+        { threshold: 0.8 } // Trigger when 80% of the video is visible
     );
 
     observerRef.current.observe(videoElement);
-
-    // If the video is already intersecting when the observer is created, play it.
-    if (videoElement.getBoundingClientRect().top < window.innerHeight && videoElement.getBoundingClientRect().bottom > 0) {
-        attemptPlay();
+    
+    // Attempt to play first video on mount
+    if(isFirst){
+        videoElement.play().catch(() => setIsPlaying(false));
     }
 
 
@@ -64,19 +70,7 @@ export default function VideoPlayer({ video }: { video: Video }) {
         observerRef.current.disconnect();
       }
     };
-  }, [video.src]); // Rerun effect if video source changes
-
-  const togglePlay = () => {
-    const videoElement = videoRef.current;
-    if (videoElement) {
-      if (videoElement.paused) {
-        videoElement.play();
-      } else {
-        videoElement.pause();
-      }
-    }
-  };
-
+  }, [video.src, isFirst]);
 
   return (
     <div className="relative h-full w-full" onClick={togglePlay}>
