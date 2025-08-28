@@ -2,61 +2,68 @@
 
 import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
-import { Heart, MessageCircle, Play } from "lucide-react";
+import { Heart, MessageCircle, Play, Pause } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
 export default function VideoPlayer({ video }: { video: Video }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-
-  const togglePlay = () => {
-    if (videoRef.current) {
-      if (videoRef.current.paused) {
-        videoRef.current.play();
-      } else {
-        videoRef.current.pause();
-      }
-    }
-  };
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     const videoElement = videoRef.current;
     if (!videoElement) return;
 
-    const observer = new IntersectionObserver(
-        ([entry]) => {
-            if (entry.isIntersecting) {
-                videoElement.play().catch(() => {
-                    setIsPlaying(false);
-                });
-            } else {
-                videoElement.pause();
-            }
-        },
-        {
-            threshold: 0.5,
-        }
-    );
-
-    observer.observe(videoElement);
-
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
+
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
     
-    // Set initial state
+    // Fallback for browsers that may not autoplay
     setIsPlaying(!videoElement.paused);
+
+    observerRef.current = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                // Attempt to play when the video becomes visible
+                videoElement.play().catch(() => {
+                    // Autoplay was prevented, requires user interaction.
+                    // The UI will show the play button.
+                    setIsPlaying(false);
+                });
+            } else {
+                // Pause when the video is not visible
+                videoElement.pause();
+            }
+        },
+        { threshold: 0.5 } // 50% of the video must be visible
+    );
+
+    observerRef.current.observe(videoElement);
 
     return () => {
         if (videoElement) {
-            observer.unobserve(videoElement);
             videoElement.removeEventListener('play', handlePlay);
             videoElement.removeEventListener('pause', handlePause);
         }
+        if (observerRef.current) {
+            observerRef.current.disconnect();
+        }
     };
   }, []);
+
+  const togglePlay = () => {
+    const videoElement = videoRef.current;
+    if (videoElement) {
+      if (videoElement.paused) {
+        videoElement.play();
+      } else {
+        videoElement.pause();
+      }
+    }
+  };
 
 
   return (
@@ -65,8 +72,8 @@ export default function VideoPlayer({ video }: { video: Video }) {
         ref={videoRef}
         src={video.src}
         loop
-        muted
         playsInline
+        muted // Muted is essential for autoplay in most browsers
         className="h-full w-full object-cover"
       />
       {!isPlaying && (

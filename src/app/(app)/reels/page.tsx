@@ -19,18 +19,22 @@ export default function ReelsPage() {
   useEffect(() => {
     const container = containerRef.current;
     if (container) {
+      // This is a common pattern for smooth scrolling on feeds
       const handleWheel = (e: WheelEvent) => {
         e.preventDefault();
-        container.scrollBy({ 
-          top: e.deltaY > 0 ? container.clientHeight : -container.clientHeight, 
-          behavior: 'smooth' 
+        const element = e.currentTarget as HTMLDivElement;
+        element.scrollBy({
+          top: e.deltaY > 0 ? element.clientHeight : -element.clientHeight,
+          behavior: 'smooth',
         });
       };
-      
       container.addEventListener('wheel', handleWheel, { passive: false });
-      return () => container.removeEventListener('wheel', handleWheel);
+      return () => {
+        container.removeEventListener('wheel', handleWheel);
+      };
     }
   }, []);
+
 
   return (
     <div className="h-screen w-full flex justify-center bg-black overflow-hidden">
