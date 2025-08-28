@@ -31,24 +31,14 @@ export const dummyVideos: Video[] = [
     likes: 3456,
     comments: 89,
   },
-    {
+  {
     id: '4',
-    src: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4',
+    src: 'https://www.w3schools.com/html/mov_bbb.mp4',
     user: {
       name: 'cityexplorer',
       avatar: 'https://i.pravatar.cc/150?u=cityexplorer',
     },
     likes: 7890,
     comments: 234,
-  },
-  {
-    id: '5',
-    src: 'https://test-videos.co.uk/vids/elephantsdream/mp4/h264/360/Elephants_Dream_360_10s_1MB.mp4',
-    user: {
-      name: 'petpals',
-      avatar: 'https://i.pravatar.cc/150?u=petpals',
-    },
-    likes: 9876,
-    comments: 456,
   },
 ];
