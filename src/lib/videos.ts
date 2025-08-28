@@ -1,50 +1,49 @@
 
 import type { Video } from './types';
 
-// NOTE: These videos are placeholders and should be replaced in the `public/videos` directory.
 export const dummyVideos: Video[] = [
     {
       id: "1",
-      src: "/videos/video1.mp4",
-      caption: "A beautiful day out! ☀️ #nature #sunny",
+      src: "https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-floral-summery-dress-walking-in-a-meadow-51147-large.mp4",
+      caption: "Walking in a meadow 🌸 #summer #nature",
       user: {
-        name: "naturelover",
-        avatar: "https://i.pravatar.cc/150?u=naturelover",
+        name: "nature_walks",
+        avatar: "https://i.pravatar.cc/150?u=nature_walks",
       },
-      likes: 1523,
-      comments: 82,
+      likes: 2345,
+      comments: 123,
     },
     {
       id: "2",
-      src: "/videos/video2.mp4",
-      caption: "Morning run vibes 🏃‍♀️ #fitness #motivation",
+      src: "https://assets.mixkit.co/videos/preview/mixkit-waves-coming-to-the-shore-of-a-beach-at-dusk-50920-large.mp4",
+      caption: "Peaceful waves at dusk 🌅 #beach #sunset",
       user: {
-        name: "fitfam",
-        avatar: "https://i.pravatar.cc/150?u=fitfam",
+        name: "sunset_chaser",
+        avatar: "https://i.pravatar.cc/150?u=sunset_chaser",
       },
-      likes: 4890,
-      comments: 156,
+      likes: 5432,
+      comments: 432,
     },
     {
       id: "3",
-      src: "/videos/video3.mp4",
-      caption: "Exploring the city streets 🏙️ #urban #explore",
+      src: "https://assets.mixkit.co/videos/preview/mixkit-woman-running-on-the-sand-of-the-beach-at-sunset-50915-large.mp4",
+      caption: "Beach run! 🏃‍♀️ #fitness #ocean",
       user: {
-        name: "urbanstyle",
-        avatar: "https://i.pravatar.cc/150?u=urbanstyle",
+        name: "fit_runner",
+        avatar: "https://i.pravatar.cc/150?u=fit_runner",
       },
-      likes: 7234,
-      comments: 298,
+      likes: 3123,
+      comments: 212,
     },
     {
       id: "4",
-      src: "/videos/video4.mp4",
-      caption: "Quality time with family ❤️ #family #love",
+      src: "https://assets.mixkit.co/videos/preview/mixkit-surfer-celebrating-in-the-water-50921-large.mp4",
+      caption: "Caught a great wave today! 🏄‍♂️ #surfing #goodvibes",
       user: {
-        name: "familyadventures",
-        avatar: "https://i.pravatar.cc/150?u=familyadventures",
+        name: "surfer_dude",
+        avatar: "https://i.pravatar.cc/150?u=surfer_dude",
       },
-      likes: 3125,
-      comments: 112,
+      likes: 7890,
+      comments: 654,
     },
   ];
