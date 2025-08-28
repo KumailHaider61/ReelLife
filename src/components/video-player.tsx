@@ -31,23 +31,41 @@ export default function VideoPlayer({ video }: { video: Video }) {
     const observer = new IntersectionObserver(
         ([entry]) => {
             if (entry.isIntersecting) {
-                videoElement.play().catch(() => {}); // Autoplay might be blocked
-                setIsPlaying(true);
+                // Attempt to play, but catch errors (e.g., browser restrictions)
+                videoElement.play().catch(() => {
+                    setIsPlaying(false);
+                });
+                setIsPlaying(!videoElement.paused);
             } else {
                 videoElement.pause();
                 setIsPlaying(false);
             }
         },
         {
-            threshold: 0.5, // 50% of the video is visible
+            threshold: 0.5, // Start playing when 50% of the video is visible
         }
     );
 
     observer.observe(videoElement);
+    
+    // Check if video is already intersecting on mount
+    if (videoElement && videoElement.getBoundingClientRect().top < window.innerHeight && videoElement.getBoundingClientRect().bottom > 0) {
+        videoElement.play().catch(() => setIsPlaying(false));
+        setIsPlaying(!videoElement.paused);
+    }
+
+
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+    videoElement.addEventListener('play', handlePlay);
+    videoElement.addEventListener('pause', handlePause);
+
 
     return () => {
         if (videoElement) {
             observer.unobserve(videoElement);
+            videoElement.removeEventListener('play', handlePlay);
+            videoElement.removeEventListener('pause', handlePause);
         }
     };
 }, []);
@@ -64,15 +82,15 @@ export default function VideoPlayer({ video }: { video: Video }) {
         className="h-full w-full object-cover"
       />
       {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
             <Play className="h-20 w-20 text-white/70 fill-white/70" />
         </div>
       )}
-      <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/50 to-transparent text-white">
+      <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/50 to-transparent text-white pointer-events-none">
         <div className="flex items-center gap-2">
           <Avatar>
             <AvatarImage src={video.user.avatar} />
-            <AvatarFallback>{video.user.name.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{(video.user.name || '').charAt(0)}</AvatarFallback>
           </Avatar>
           <p className="font-semibold font-headline text-lg">{video.user.name}</p>
         </div>
