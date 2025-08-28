@@ -58,10 +58,10 @@ export default function AppSidebar({ user }: { user: User }) {
                 <div className="flex items-center gap-3">
                     <Avatar>
                         <AvatarImage src={user.avatar} alt={user.name} />
-                        <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : ""}</AvatarFallback>
+                        <AvatarFallback>{(user.name || user.username).charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <p className="font-semibold font-headline">{user.name}</p>
+                        <p className="font-semibold font-headline">{user.name || user.username}</p>
                         <p className="text-sm text-muted-foreground capitalize">@{user.username}</p>
                     </div>
                 </div>

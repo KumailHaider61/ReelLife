@@ -36,7 +36,7 @@ export default function AuthPage() {
     e.preventDefault();
     const user = login(loginUsername, loginPassword);
     if (user) {
-      toast({ title: "Login Successful", description: `Welcome back, ${user.name}!` });
+      toast({ title: "Login Successful", description: `Welcome back, ${user.name || user.username}!` });
       router.push(user.role === "creator" ? "/upload" : "/reels");
     } else {
       toast({
@@ -49,17 +49,17 @@ export default function AuthPage() {
 
   const handleSignup = (e: FormEvent) => {
     e.preventDefault();
-    if (!signupUsername || !signupPassword || !signupName) {
+    if (!signupUsername || !signupPassword) {
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: "Name, username and password are required.",
+        description: "Username and password are required.",
       });
       return;
     }
     const user = signup(signupName, signupUsername, signupPassword, role);
     if (user) {
-      toast({ title: "Signup Successful", description: `Welcome, ${user.name}!` });
+      toast({ title: "Signup Successful", description: `Welcome, ${user.name || user.username}!` });
       router.push(user.role === "creator" ? "/upload" : "/reels");
     } else {
       toast({
@@ -118,8 +118,8 @@ export default function AuthPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-name">Name</Label>
-                    <Input id="signup-name" value={signupName} onChange={(e) => setSignupName(e.target.value)} required />
+                    <Label htmlFor="signup-name">Name (Optional)</Label>
+                    <Input id="signup-name" value={signupName} onChange={(e) => setSignupName(e.target.value)} />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-username">Username</Label>
