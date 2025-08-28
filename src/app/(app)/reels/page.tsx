@@ -22,14 +22,17 @@ export default function ReelsPage() {
   }, [user]);
 
   useEffect(() => {
+    // Disconnect previous observer if it exists
     if (observer.current) {
       observer.current.disconnect();
     }
 
+    // Create a new observer only after the component has mounted and videos are available
     observer.current = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
+            // When a video becomes visible, set it as the one to play
             const videoId = (entry.target as HTMLElement).dataset.videoId;
             if (videoId) {
                 setPlayingVideoId(videoId);
@@ -40,6 +43,7 @@ export default function ReelsPage() {
       { threshold: 0.5 } // Trigger when 50% of the video is visible
     );
 
+    // Observe all the video elements
     const currentRefs = videoRefs.current;
     currentRefs.forEach((videoEl) => {
       if (videoEl) {
@@ -47,20 +51,22 @@ export default function ReelsPage() {
       }
     });
 
+    // Cleanup function to disconnect the observer
     return () => {
       observer.current?.disconnect();
     };
-  }, [isInitiated]); // Re-initialize the observer when the videos are ready to be observed
+  }, [dummyVideos, isInitiated]); // Re-run when videos or initiated state changes
 
   const handleInitialPlay = () => {
     setIsInitiated(true);
+    // If no video is playing yet, play the first one
     if(!playingVideoId && dummyVideos.length > 0) {
         setPlayingVideoId(dummyVideos[0].id);
     }
   };
 
   if (!user) {
-    return null;
+    return null; // Or a loading spinner
   }
 
   return (
