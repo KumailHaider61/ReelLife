@@ -8,27 +8,27 @@ import VideoPlayer from "@/components/video-player";
 import type { Video } from "@/lib/types";
 import { Play } from "lucide-react";
 
+const TOTAL_VIDEOS_IN_LOOP = 20; // A large number for a virtually infinite loop
+
 export default function ReelsPage() {
   const { user } = useAuth();
-  const [videos, setVideos] = useState<Video[]>([]);
+  const [isClient, setIsClient] = useState(false);
   const [currentVideo, setCurrentVideo] = useState(0);
   const [isInitiated, setIsInitiated] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const videoRefs = useRef<{[key: string]: HTMLVideoElement | null}>({});
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  useEffect(() => {
+    setIsClient(true);
+    videoRefs.current = videoRefs.current.slice(0, TOTAL_VIDEOS_IN_LOOP);
+  }, []);
+
 
   useEffect(() => {
     if (user && user.role !== "consumer") {
       redirect("/profile");
     }
   }, [user]);
-
-  useEffect(() => {
-    // Create a looping list of videos for infinite scroll effect
-    if (dummyVideos.length > 0) {
-        const extendedVideos = [...dummyVideos, ...dummyVideos, ...dummyVideos, ...dummyVideos, ...dummyVideos];
-        setVideos(extendedVideos);
-    }
-  }, []);
 
   const handleScroll = () => {
     const container = containerRef.current;
@@ -43,32 +43,35 @@ export default function ReelsPage() {
   };
 
   useEffect(() => {
-    if (!isInitiated || videos.length === 0) return;
+    if (!isInitiated || videoRefs.current.length === 0) return;
 
-    // Pause all videos first
-    Object.values(videoRefs.current).forEach(video => {
-        if (video) video.pause();
+    videoRefs.current.forEach((video, index) => {
+        if (video) {
+            if (index === currentVideo) {
+                video.play().catch(err => {
+                    console.error("Error playing video:", err)
+                    setIsInitiated(false); 
+                });
+            } else {
+                video.pause();
+                video.currentTime = 0;
+            }
+        }
     });
 
-    // Play the current one
-    const currentVideoId = `${videos[currentVideo]?.id}-${currentVideo}`;
-    const videoElement = videoRefs.current[currentVideoId];
-    if (videoElement) {
-        videoElement.play().catch(err => {
-            console.error("Error playing video:", err)
-            setIsInitiated(false); // Force user to re-initiate on error
-        });
-    }
-
-  }, [currentVideo, isInitiated, videos]);
+  }, [currentVideo, isInitiated]);
 
   const handleInitialPlay = () => {
-    const videoElement = videoRefs.current[`${videos[0]?.id}-0`];
-    if (videoElement) {
-        videoElement.play().then(() => {
+    const firstVideo = videoRefs.current[0];
+    if (firstVideo) {
+        firstVideo.play().then(() => {
             setIsInitiated(true);
         }).catch(err => console.error("Initial play failed:", err));
     }
+  }
+  
+  if (!user || !isClient) {
+    return null; // Or a loading spinner
   }
 
   return (
@@ -78,17 +81,20 @@ export default function ReelsPage() {
         onScroll={handleScroll}
         className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth no-scrollbar"
       >
-        {videos.map((video, index) => (
-          <section
-            key={`${video.id}-${index}`}
-            className="h-full w-full snap-start flex-shrink-0 relative"
-          >
-            <VideoPlayer 
-              video={video}
-              videoRef={(el) => videoRefs.current[`${video.id}-${index}`] = el}
-             />
-          </section>
-        ))}
+        {Array.from({ length: TOTAL_VIDEOS_IN_LOOP }).map((_, index) => {
+          const video = dummyVideos[index % dummyVideos.length];
+          return (
+            <section
+              key={index}
+              className="h-full w-full snap-start flex-shrink-0 relative"
+            >
+              <VideoPlayer 
+                video={video}
+                videoRef={(el) => (videoRefs.current[index] = el)}
+              />
+            </section>
+          )
+        })}
       </div>
 
       {!isInitiated && (

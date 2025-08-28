@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
 import { Heart, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,24 +11,17 @@ interface VideoPlayerProps {
 }
 
 export default function VideoPlayer({ video, videoRef }: VideoPlayerProps) {
-  const [isClient, setIsClient] = useState(false)
- 
-  useEffect(() => {
-    setIsClient(true)
-  }, [])
-
   return (
     <div className="relative h-full w-full bg-black">
-       {isClient && (
-        <video
-            ref={videoRef}
-            src={video.src}
-            loop
-            playsInline
-            muted
-            className="h-full w-full object-contain"
-        />
-       )}
+      <video
+          ref={videoRef}
+          src={video.src}
+          loop
+          playsInline
+          muted
+          className="h-full w-full object-contain"
+          preload="auto"
+      />
       <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/50 to-transparent text-white pointer-events-none">
         <div className="flex items-center gap-3">
           <Avatar>
