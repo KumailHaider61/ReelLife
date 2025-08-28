@@ -35,12 +35,13 @@ export default function ProfilePage() {
     <div className="container mx-auto p-4 md:p-8">
       <header className="flex flex-col md:flex-row items-center gap-6 mb-8">
         <Avatar className="h-24 w-24 md:h-32 md:w-32 border-4 border-primary shadow-lg">
-          <AvatarImage src={user.avatar} alt={user.username} />
-          <AvatarFallback className="text-4xl">{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+          <AvatarImage src={user.avatar} alt={user.name} />
+          <AvatarFallback className="text-4xl">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
         <div className="text-center md:text-left">
-          <h1 className="text-4xl font-bold font-headline">{user.username}</h1>
-          <p className="text-lg text-muted-foreground capitalize">{user.role}</p>
+          <h1 className="text-4xl font-bold font-headline">{user.name}</h1>
+          <p className="text-muted-foreground">@{user.username}</p>
+          <p className="text-lg text-muted-foreground capitalize mt-1">{user.role}</p>
         </div>
       </header>
       

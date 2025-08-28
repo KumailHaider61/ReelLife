@@ -27,6 +27,7 @@ export default function AuthPage() {
 
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [signupName, setSignupName] = useState("");
   const [signupUsername, setSignupUsername] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [role, setRole] = useState<UserRole>("consumer");
@@ -35,7 +36,7 @@ export default function AuthPage() {
     e.preventDefault();
     const user = login(loginUsername, loginPassword);
     if (user) {
-      toast({ title: "Login Successful", description: `Welcome back, ${user.username}!` });
+      toast({ title: "Login Successful", description: `Welcome back, ${user.name}!` });
       router.push(user.role === "creator" ? "/upload" : "/reels");
     } else {
       toast({
@@ -48,17 +49,17 @@ export default function AuthPage() {
 
   const handleSignup = (e: FormEvent) => {
     e.preventDefault();
-    if (!signupUsername || !signupPassword) {
+    if (!signupUsername || !signupPassword || !signupName) {
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: "Username and password are required.",
+        description: "Name, username and password are required.",
       });
       return;
     }
-    const user = signup(signupUsername, signupPassword, role);
+    const user = signup(signupName, signupUsername, signupPassword, role);
     if (user) {
-      toast({ title: "Signup Successful", description: `Welcome, ${user.username}!` });
+      toast({ title: "Signup Successful", description: `Welcome, ${user.name}!` });
       router.push(user.role === "creator" ? "/upload" : "/reels");
     } else {
       toast({
@@ -116,6 +117,10 @@ export default function AuthPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-name">Name</Label>
+                    <Input id="signup-name" value={signupName} onChange={(e) => setSignupName(e.target.value)} required />
+                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-username">Username</Label>
                     <Input id="signup-username" value={signupUsername} onChange={(e) => setSignupUsername(e.target.value)} required />

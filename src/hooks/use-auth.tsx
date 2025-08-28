@@ -8,7 +8,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => User | null;
-  signup: (username:string, password: string, role: UserRole) => User | null;
+  signup: (name: string, username:string, password: string, role: UserRole) => User | null;
   logout: () => void;
   updateUser: (updatedUser: User) => void;
 }
@@ -54,13 +54,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
-  const signup = (username: string, password: string, role: UserRole): User | null => {
+  const signup = (name: string, username: string, password: string, role: UserRole): User | null => {
     const users: (User & {password: string})[] = JSON.parse(localStorage.getItem(DUMMY_USERS) || '[]');
     if (users.some(u => u.username === username)) {
       return null; // Username already exists
     }
     const newUser: User = {
       id: `user_${Date.now()}`,
+      name,
       username,
       role,
       avatar: `https://i.pravatar.cc/150?u=${username}`,

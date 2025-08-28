@@ -2,6 +2,7 @@ export type UserRole = "creator" | "consumer";
 
 export interface User {
   id: string;
+  name: string;
   username: string;
   role: UserRole;
   avatar: string;

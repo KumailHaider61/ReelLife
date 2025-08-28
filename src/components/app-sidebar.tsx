@@ -57,12 +57,12 @@ export default function AppSidebar({ user }: { user: User }) {
             <div className="p-2 rounded-lg border">
                 <div className="flex items-center gap-3">
                     <Avatar>
-                        <AvatarImage src={user.avatar} alt={user.username} />
-                        <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+                        <AvatarImage src={user.avatar} alt={user.name} />
+                        <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div>
-                        <p className="font-semibold font-headline">{user.username}</p>
-                        <p className="text-sm text-muted-foreground capitalize">{user.role}</p>
+                        <p className="font-semibold font-headline">{user.name}</p>
+                        <p className="text-sm text-muted-foreground capitalize">@{user.username}</p>
                     </div>
                 </div>
             </div>
