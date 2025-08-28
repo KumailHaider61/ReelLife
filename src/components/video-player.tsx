@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
-import { Heart, MessageCircle, Play, Pause } from "lucide-react";
+import { Heart, MessageCircle, Play } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
@@ -21,36 +21,33 @@ export default function VideoPlayer({ video }: { video: Video }) {
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
     
-    // Fallback for browsers that may not autoplay
+    // Initial state check
     setIsPlaying(!videoElement.paused);
 
+    // Set up the observer to play/pause when scrolling
     observerRef.current = new IntersectionObserver(
         ([entry]) => {
             if (entry.isIntersecting) {
-                // Attempt to play when the video becomes visible
                 videoElement.play().catch(() => {
-                    // Autoplay was prevented, requires user interaction.
-                    // The UI will show the play button.
-                    setIsPlaying(false);
+                    setIsPlaying(false); // If autoplay fails, show play button
                 });
             } else {
-                // Pause when the video is not visible
                 videoElement.pause();
             }
         },
-        { threshold: 0.5 } // 50% of the video must be visible
+        { threshold: 0.5 } // Trigger when 50% of the video is visible
     );
 
     observerRef.current.observe(videoElement);
 
     return () => {
-        if (videoElement) {
-            videoElement.removeEventListener('play', handlePlay);
-            videoElement.removeEventListener('pause', handlePause);
-        }
-        if (observerRef.current) {
-            observerRef.current.disconnect();
-        }
+      if (videoElement) {
+        videoElement.removeEventListener('play', handlePlay);
+        videoElement.removeEventListener('pause', handlePause);
+      }
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
     };
   }, []);
 
