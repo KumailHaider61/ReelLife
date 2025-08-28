@@ -21,24 +21,4 @@ export const dummyVideos: Video[] = [
     likes: 5678,
     comments: 123,
   },
-  {
-    id: '3',
-    src: 'https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4',
-    user: {
-      name: 'wildlifephotos',
-      avatar: 'https://i.pravatar.cc/150?u=wildlifephotos',
-    },
-    likes: 3456,
-    comments: 89,
-  },
-  {
-    id: '4',
-    src: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    user: {
-      name: 'cityexplorer',
-      avatar: 'https://i.pravatar.cc/150?u=cityexplorer',
-    },
-    likes: 7890,
-    comments: 234,
-  },
 ];

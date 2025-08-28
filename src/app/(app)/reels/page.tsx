@@ -27,7 +27,7 @@ export default function ReelsPage() {
 
   return (
     <div className="h-screen w-full flex justify-center bg-black overflow-hidden">
-      <div className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth">
+      <div className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth no-scrollbar">
         {videos.map((video, index) => (
           <section
             key={`${video.id}-${index}`}
