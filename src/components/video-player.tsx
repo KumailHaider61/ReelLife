@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
-import { Heart, MessageCircle, Play } from "lucide-react";
+import { Heart, MessageCircle, Play, Pause } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
@@ -15,22 +15,31 @@ export default function VideoPlayer({ video }: { video: Video }) {
     const videoElement = videoRef.current;
     if (!videoElement) return;
 
+    // Function to attempt to play the video
+    const attemptPlay = () => {
+      videoElement.play().then(() => {
+        setIsPlaying(true);
+      }).catch(error => {
+        // Autoplay was prevented.
+        setIsPlaying(false);
+      });
+    };
+
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
 
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
     
-    // Initial state check
-    setIsPlaying(!videoElement.paused);
-
     // Set up the observer to play/pause when scrolling
+    if (observerRef.current) {
+        observerRef.current.disconnect();
+    }
+    
     observerRef.current = new IntersectionObserver(
         ([entry]) => {
             if (entry.isIntersecting) {
-                videoElement.play().catch(() => {
-                    setIsPlaying(false); // If autoplay fails, show play button
-                });
+                attemptPlay();
             } else {
                 videoElement.pause();
             }
@@ -39,6 +48,12 @@ export default function VideoPlayer({ video }: { video: Video }) {
     );
 
     observerRef.current.observe(videoElement);
+
+    // If the video is already intersecting when the observer is created, play it.
+    if (videoElement.getBoundingClientRect().top < window.innerHeight && videoElement.getBoundingClientRect().bottom > 0) {
+        attemptPlay();
+    }
+
 
     return () => {
       if (videoElement) {
@@ -49,7 +64,7 @@ export default function VideoPlayer({ video }: { video: Video }) {
         observerRef.current.disconnect();
       }
     };
-  }, []);
+  }, [video.src]); // Rerun effect if video source changes
 
   const togglePlay = () => {
     const videoElement = videoRef.current;
