@@ -12,14 +12,12 @@ const TOTAL_VIDEOS_IN_LOOP = 20; // A large number for a virtually infinite loop
 
 export default function ReelsPage() {
   const { user } = useAuth();
-  const [isClient, setIsClient] = useState(false);
   const [currentVideo, setCurrentVideo] = useState(0);
   const [isInitiated, setIsInitiated] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   useEffect(() => {
-    setIsClient(true);
     videoRefs.current = videoRefs.current.slice(0, TOTAL_VIDEOS_IN_LOOP);
   }, []);
 
@@ -50,6 +48,7 @@ export default function ReelsPage() {
             if (index === currentVideo) {
                 video.play().catch(err => {
                     console.error("Error playing video:", err)
+                    // If play fails (e.g. due to browser policy), we might need to show the play button again.
                     setIsInitiated(false); 
                 });
             } else {
@@ -70,7 +69,7 @@ export default function ReelsPage() {
     }
   }
   
-  if (!user || !isClient) {
+  if (!user) {
     return null; // Or a loading spinner
   }
 
