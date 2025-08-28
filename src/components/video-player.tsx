@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
-import { Heart, MessageCircle, Play, Pause } from "lucide-react";
+import { Heart, MessageCircle, Play } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
@@ -13,7 +13,7 @@ interface VideoPlayerProps {
 
 export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(isFirst); // Autoplay first video
+  const [isPlaying, setIsPlaying] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const togglePlay = () => {
@@ -37,27 +37,29 @@ export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
     
-    // Set up the observer to play/pause when scrolling
+    if (observerRef.current) observerRef.current.disconnect();
+
     observerRef.current = new IntersectionObserver(
-        ([entry]) => {
+        (entries) => {
+            const entry = entries[0];
             if (entry.isIntersecting) {
-                // Use a timeout to ensure the snap has completed
-                setTimeout(() => {
-                    videoElement.play().catch(() => setIsPlaying(false));
-                }, 150)
+                videoElement.play().catch(() => setIsPlaying(false));
             } else {
                 videoElement.pause();
-                videoElement.currentTime = 0; // Reset video on scroll away
+                videoElement.currentTime = 0;
             }
         },
-        { threshold: 0.8 } // Trigger when 80% of the video is visible
+        { threshold: 0.8 } 
     );
 
     observerRef.current.observe(videoElement);
     
-    // Attempt to play first video on mount
     if(isFirst){
-        videoElement.play().catch(() => setIsPlaying(false));
+        // Ensure first video attempts to play on mount, but let observer handle it mostly
+        const playPromise = videoElement.play();
+        if(playPromise !== undefined){
+            playPromise.catch(() => setIsPlaying(false));
+        }
     }
 
 
