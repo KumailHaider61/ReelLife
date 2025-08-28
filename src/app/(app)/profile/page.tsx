@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Video, Edit } from "lucide-react";
+import { Video, Edit, Camera } from "lucide-react";
 
 interface UploadedVideo {
     id: string;
@@ -25,11 +25,14 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState("");
   const [editedDescription, setEditedDescription] = useState("");
+  const [editedAvatar, setEditedAvatar] = useState("");
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (user) {
-        setEditedName(user.name);
+        setEditedName(user.name || user.username);
         setEditedDescription(user.description || "");
+        setEditedAvatar(user.avatar);
         if (user.role === 'creator') {
             const allUploadedVideos = JSON.parse(localStorage.getItem(UPLOADED_VIDEOS_KEY) || "{}");
             const userVideos = allUploadedVideos[user.id] || [];
@@ -50,11 +53,23 @@ export default function ProfilePage() {
       setIsEditing(false);
       setEditedName(user.name);
       setEditedDescription(user.description || "");
+      setEditedAvatar(user.avatar);
   }
 
   const handleSave = () => {
-      updateUser({ name: editedName, description: editedDescription });
+      updateUser({ name: editedName, description: editedDescription, avatar: editedAvatar });
       setIsEditing(false);
+  }
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setEditedAvatar(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+    }
   }
 
 
@@ -62,10 +77,32 @@ export default function ProfilePage() {
     <div className="container mx-auto p-4 md:p-8">
         <Card className="mb-8 p-6 shadow-lg">
             <div className="flex flex-col md:flex-row items-center gap-6 relative">
-                <Avatar className="h-24 w-24 md:h-32 md:w-32 border-4 border-primary shadow-lg">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="text-4xl">{(user.name || user.username).charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                    <Avatar className="h-24 w-24 md:h-32 md:w-32 border-4 border-primary shadow-lg">
+                        <AvatarImage src={isEditing ? editedAvatar : user.avatar} alt={user.name || user.username} />
+                        <AvatarFallback className="text-4xl">{(user.name || user.username).charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    {isEditing && (
+                        <>
+                            <Button 
+                                variant="outline" 
+                                size="icon" 
+                                className="absolute bottom-0 right-0 rounded-full bg-background"
+                                onClick={() => avatarInputRef.current?.click()}
+                            >
+                                <Camera className="h-5 w-5"/>
+                            </Button>
+                            <Input 
+                                type="file" 
+                                accept="image/*"
+                                ref={avatarInputRef}
+                                className="hidden"
+                                onChange={handleAvatarChange}
+                            />
+                        </>
+                    )}
+                </div>
+
                 <div className="flex-1 text-center md:text-left">
                     {isEditing ? (
                         <div className="space-y-4">

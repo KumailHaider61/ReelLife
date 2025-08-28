@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: name || username,
       username,
       role,
-      avatar: `https://i.pravatar.cc/150?u=${username}`,
+      avatar: "", // Start with no avatar
       description: "",
     };
     const newUserWithPassword = { ...newUser, password };
