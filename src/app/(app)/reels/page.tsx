@@ -7,19 +7,13 @@ import { dummyVideos } from "@/lib/videos";
 import VideoPlayer from "@/components/video-player";
 import { Play } from "lucide-react";
 
-const TOTAL_VIDEOS_IN_LOOP = 20; // A large number for a virtually infinite loop
-
 export default function ReelsPage() {
   const { user } = useAuth();
-  const [currentVideo, setCurrentVideo] = useState(0);
   const [isInitiated, setIsInitiated] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-
-  useEffect(() => {
-    videoRefs.current = videoRefs.current.slice(0, TOTAL_VIDEOS_IN_LOOP);
-  }, []);
-
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  
+  const observer = useRef<IntersectionObserver | null>(null);
+  const videoRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   useEffect(() => {
     if (user && user.role !== "consumer") {
@@ -27,72 +21,69 @@ export default function ReelsPage() {
     }
   }, [user]);
 
-  const handleScroll = () => {
-    const container = containerRef.current;
-    if (container) {
-      const { scrollTop, clientHeight } = container;
-      const index = Math.round(scrollTop / clientHeight);
-      
-      if (index !== currentVideo) {
-        setCurrentVideo(index);
+  useEffect(() => {
+    if (observer.current) {
+      observer.current.disconnect();
+    }
+
+    observer.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const videoId = (entry.target as HTMLElement).dataset.videoId;
+            if (videoId) {
+                setPlayingVideoId(videoId);
+            }
+          }
+        });
+      },
+      { threshold: 0.5 } // Trigger when 50% of the video is visible
+    );
+
+    const currentRefs = videoRefs.current;
+    currentRefs.forEach((videoEl) => {
+      if (videoEl) {
+        observer.current?.observe(videoEl);
       }
+    });
+
+    return () => {
+      observer.current?.disconnect();
+    };
+  }, [isInitiated]); // Re-initialize the observer when the videos are ready to be observed
+
+  const handleInitialPlay = () => {
+    setIsInitiated(true);
+    if(!playingVideoId && dummyVideos.length > 0) {
+        setPlayingVideoId(dummyVideos[0].id);
     }
   };
 
-  useEffect(() => {
-    if (!isInitiated || videoRefs.current.length === 0) return;
-
-    videoRefs.current.forEach((video, index) => {
-        if (video) {
-            if (index === currentVideo) {
-                video.play().catch(err => {
-                    console.error("Error playing video:", err)
-                    // If play fails (e.g. due to browser policy), we might need to show the play button again.
-                    setIsInitiated(false); 
-                });
-            } else {
-                video.pause();
-                video.currentTime = 0;
-            }
-        }
-    });
-
-  }, [currentVideo, isInitiated]);
-
-  const handleInitialPlay = () => {
-    const firstVideo = videoRefs.current[0];
-    if (firstVideo) {
-        firstVideo.play().then(() => {
-            setIsInitiated(true);
-        }).catch(err => console.error("Initial play failed:", err));
-    }
-  }
-  
   if (!user) {
-    return null; // Or a loading spinner
+    return null;
   }
 
   return (
     <div className="h-screen w-full flex justify-center bg-black overflow-hidden relative">
-      <div 
-        ref={containerRef}
-        onScroll={handleScroll}
+      <div
         className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth no-scrollbar"
       >
-        {Array.from({ length: TOTAL_VIDEOS_IN_LOOP }).map((_, index) => {
-          const video = dummyVideos[index % dummyVideos.length];
-          return (
-            <section
-              key={index}
-              className="h-full w-full snap-start flex-shrink-0 relative"
-            >
-              <VideoPlayer 
-                video={video}
-                videoRef={(el) => (videoRefs.current[index] = el)}
-              />
-            </section>
-          )
-        })}
+        {dummyVideos.map((video) => (
+          <div
+            key={video.id}
+            ref={(el) => {
+              if (el) videoRefs.current.set(video.id, el);
+              else videoRefs.current.delete(video.id);
+            }}
+            data-video-id={video.id}
+            className="h-full w-full snap-start flex-shrink-0 relative"
+          >
+            <VideoPlayer
+              video={video}
+              isPlaying={isInitiated && playingVideoId === video.id}
+            />
+          </div>
+        ))}
       </div>
 
       {!isInitiated && (

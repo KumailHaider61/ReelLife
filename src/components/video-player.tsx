@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useEffect } from "react";
 import type { Video } from "@/lib/types";
 import { Heart, MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -7,10 +8,27 @@ import { Button } from "./ui/button";
 
 interface VideoPlayerProps {
     video: Video;
-    videoRef: (el: HTMLVideoElement | null) => void;
+    isPlaying: boolean;
 }
 
-export default function VideoPlayer({ video, videoRef }: VideoPlayerProps) {
+export default function VideoPlayer({ video, isPlaying }: VideoPlayerProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    if (!videoElement) return;
+
+    if (isPlaying) {
+      videoElement.play().catch(error => {
+        // Autoplay was prevented. This can happen if the user hasn't interacted with the page yet.
+        // The initial play button should handle this for the first video.
+        console.error("Video play failed:", error);
+      });
+    } else {
+      videoElement.pause();
+    }
+  }, [isPlaying]);
+
   return (
     <div className="relative h-full w-full bg-black">
       <video
