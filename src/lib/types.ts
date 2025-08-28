@@ -6,6 +6,7 @@ export interface User {
   username: string;
   role: UserRole;
   avatar: string;
+  description?: string;
 }
 
 export interface Video {

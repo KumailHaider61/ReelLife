@@ -10,7 +10,7 @@ interface AuthContextType {
   login: (username: string, password: string) => User | null;
   signup: (name: string, username:string, password: string, role: UserRole) => User | null;
   logout: () => void;
-  updateUser: (updatedUser: User) => void;
+  updateUser: (updatedUser: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -61,10 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const newUser: User = {
       id: `user_${Date.now()}`,
-      name,
+      name: name || username,
       username,
       role,
       avatar: `https://i.pravatar.cc/150?u=${username}`,
+      description: "",
     };
     const newUserWithPassword = { ...newUser, password };
     users.push(newUserWithPassword);
@@ -80,9 +81,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/");
   };
   
-  const updateUser = (updatedUser: User) => {
+  const updateUser = (updatedFields: Partial<User>) => {
+    if (!user) return;
+
+    const updatedUser = { ...user, ...updatedFields };
     setUser(updatedUser);
     localStorage.setItem(SESSION_KEY, JSON.stringify(updatedUser));
+    
+    const users: (User & {password?: string})[] = JSON.parse(localStorage.getItem(DUMMY_USERS) || '[]');
+    const userIndex = users.findIndex(u => u.id === user.id);
+    if (userIndex !== -1) {
+        const currentUser = users[userIndex];
+        users[userIndex] = { ...currentUser, ...updatedFields };
+        localStorage.setItem(DUMMY_USERS, JSON.stringify(users));
+    }
   };
 
   return (
