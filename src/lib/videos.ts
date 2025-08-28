@@ -3,7 +3,7 @@ import type { Video } from './types';
 export const dummyVideos: Video[] = [
   {
     id: '1',
-    src: 'https://assets.mixkit.co/videos/preview/mixkit-small-flowering-plant-in-a-pot-51296-large.mp4',
+    src: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4',
     user: {
       name: 'naturelover',
       avatar: 'https://i.pravatar.cc/150?u=naturelover',
@@ -13,7 +13,7 @@ export const dummyVideos: Video[] = [
   },
   {
     id: '2',
-    src: 'https://assets.mixkit.co/videos/preview/mixkit-waves-coming-to-the-shore-51253-large.mp4',
+    src: 'https://test-videos.co.uk/vids/elephantsdream/mp4/h264/360/Elephants_Dream_360_10s_1MB.mp4',
     user: {
       name: 'beachvibes',
       avatar: 'https://i.pravatar.cc/150?u=beachvibes',
@@ -23,7 +23,7 @@ export const dummyVideos: Video[] = [
   },
   {
     id: '3',
-    src: 'https://assets.mixkit.co/videos/preview/mixkit-little-bird-on-a-log-51254-large.mp4',
+    src: 'https://test-videos.co.uk/vids/sintel/mp4/h264/360/Sintel_360_10s_1MB.mp4',
     user: {
       name: 'wildlifephotos',
       avatar: 'https://i.pravatar.cc/150?u=wildlifephotos',
@@ -33,7 +33,7 @@ export const dummyVideos: Video[] = [
   },
     {
     id: '4',
-    src: 'https://assets.mixkit.co/videos/preview/mixkit-man-fist-bumping-another-man-51105-large.mp4',
+    src: 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4',
     user: {
       name: 'cityexplorer',
       avatar: 'https://i.pravatar.cc/150?u=cityexplorer',
@@ -43,7 +43,7 @@ export const dummyVideos: Video[] = [
   },
   {
     id: '5',
-    src: 'https://assets.mixkit.co/videos/preview/mixkit-a-surprised-cat-51165-large.mp4',
+    src: 'https://test-videos.co.uk/vids/elephantsdream/mp4/h264/360/Elephants_Dream_360_10s_1MB.mp4',
     user: {
       name: 'petpals',
       avatar: 'https://i.pravatar.cc/150?u=petpals',
