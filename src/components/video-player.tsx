@@ -8,10 +8,9 @@ import { Button } from "./ui/button";
 
 interface VideoPlayerProps {
     video: Video;
-    isFirst: boolean;
 }
 
-export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
+export default function VideoPlayer({ video }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -20,7 +19,10 @@ export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
     const videoElement = videoRef.current;
     if (videoElement) {
       if (videoElement.paused) {
-        videoElement.play().catch(() => setIsPlaying(false));
+        videoElement.play().catch(() => {
+            // Play was likely interrupted or blocked, ensure state is correct
+            setIsPlaying(false);
+        });
       } else {
         videoElement.pause();
       }
@@ -37,31 +39,26 @@ export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
     
-    if (observerRef.current) observerRef.current.disconnect();
+    // Disconnect any previous observer
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
 
     observerRef.current = new IntersectionObserver(
         (entries) => {
             const entry = entries[0];
             if (entry.isIntersecting) {
-                videoElement.play().catch(() => setIsPlaying(false));
+                // Attempt to play, but catch errors silently.
+                // The isPlaying state will be managed by the event listeners.
+                videoElement.play().catch(() => {});
             } else {
                 videoElement.pause();
-                videoElement.currentTime = 0;
             }
         },
-        { threshold: 0.8 } 
+        { threshold: 0.8 } // 80% of the video must be visible to play
     );
 
     observerRef.current.observe(videoElement);
-    
-    if(isFirst){
-        // Ensure first video attempts to play on mount, but let observer handle it mostly
-        const playPromise = videoElement.play();
-        if(playPromise !== undefined){
-            playPromise.catch(() => setIsPlaying(false));
-        }
-    }
-
 
     return () => {
       if (videoElement) {
@@ -72,7 +69,7 @@ export default function VideoPlayer({ video, isFirst }: VideoPlayerProps) {
         observerRef.current.disconnect();
       }
     };
-  }, [video.src, isFirst]);
+  }, [video.src]);
 
   return (
     <div className="relative h-full w-full" onClick={togglePlay}>

@@ -33,7 +33,7 @@ export default function ReelsPage() {
             key={`${video.id}-${index}`}
             className="h-full w-full snap-start flex-shrink-0 relative"
           >
-            <VideoPlayer video={video} isFirst={index === 0} />
+            <VideoPlayer video={video} />
           </section>
         ))}
       </div>
