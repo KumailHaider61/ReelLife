@@ -1,0 +1,19 @@
+export type UserRole = "creator" | "consumer";
+
+export interface User {
+  id: string;
+  username: string;
+  role: UserRole;
+  avatar: string;
+}
+
+export interface Video {
+  id: string;
+  src: string;
+  user: {
+    name: string;
+    avatar: string;
+  };
+  likes: number;
+  comments: number;
+}
