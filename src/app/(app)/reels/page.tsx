@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { dummyVideos } from "@/lib/videos";
 import VideoPlayer from "@/components/video-player";
-import type { Video } from "@/lib/types";
 import { Play } from "lucide-react";
 
 const TOTAL_VIDEOS_IN_LOOP = 20; // A large number for a virtually infinite loop
