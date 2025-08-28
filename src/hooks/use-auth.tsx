@@ -15,39 +15,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Dummy user data for simulation
-const DUMMY_USERS = "dummy_users_reellife";
-const SESSION_KEY = "reellife_session";
+// In-memory user data for simulation
+let DUMMY_USERS: (User & {password: string})[] = [];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // No need to wait for storage
   const router = useRouter();
 
-  useEffect(() => {
-    // Initialize dummy users if not present
-    if (!localStorage.getItem(DUMMY_USERS)) {
-      localStorage.setItem(DUMMY_USERS, JSON.stringify([]));
-    }
-    
-    try {
-      const session = localStorage.getItem(SESSION_KEY);
-      if (session) {
-        setUser(JSON.parse(session));
-      }
-    } catch (error) {
-      console.error("Failed to parse user session", error);
-      localStorage.removeItem(SESSION_KEY);
-    }
-    setLoading(false);
-  }, []);
-
   const login = (username: string, password: string): User | null => {
-    const users: (User & {password: string})[] = JSON.parse(localStorage.getItem(DUMMY_USERS) || '[]');
-    const foundUser = users.find(u => u.username === username && u.password === password);
+    const foundUser = DUMMY_USERS.find(u => u.username === username && u.password === password);
     if (foundUser) {
       const { password, ...userToStore } = foundUser;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(userToStore));
       setUser(userToStore);
       return userToStore;
     }
@@ -55,8 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signup = (name: string, username: string, password: string, role: UserRole): User | null => {
-    const users: (User & {password: string})[] = JSON.parse(localStorage.getItem(DUMMY_USERS) || '[]');
-    if (users.some(u => u.username === username)) {
+    if (DUMMY_USERS.some(u => u.username === username)) {
       return null; // Username already exists
     }
     const newUser: User = {
@@ -68,15 +46,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       description: "",
     };
     const newUserWithPassword = { ...newUser, password };
-    users.push(newUserWithPassword);
-    localStorage.setItem(DUMMY_USERS, JSON.stringify(users));
-    localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
+    DUMMY_USERS.push(newUserWithPassword);
     setUser(newUser);
     return newUser;
   };
   
   const logout = () => {
-    localStorage.removeItem(SESSION_KEY);
     setUser(null);
     router.push("/");
   };
@@ -86,14 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const updatedUser = { ...user, ...updatedFields };
     setUser(updatedUser);
-    localStorage.setItem(SESSION_KEY, JSON.stringify(updatedUser));
     
-    const users: (User & {password?: string})[] = JSON.parse(localStorage.getItem(DUMMY_USERS) || '[]');
-    const userIndex = users.findIndex(u => u.id === user.id);
+    const userIndex = DUMMY_USERS.findIndex(u => u.id === user.id);
     if (userIndex !== -1) {
-        const currentUser = users[userIndex];
-        users[userIndex] = { ...currentUser, ...updatedFields };
-        localStorage.setItem(DUMMY_USERS, JSON.stringify(users));
+        const currentUser = DUMMY_USERS[userIndex];
+        DUMMY_USERS[userIndex] = { ...currentUser, ...updatedFields };
     }
   };
 
