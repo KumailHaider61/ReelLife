@@ -13,7 +13,7 @@ export const dummyVideos: Video[] = [
   },
   {
     id: '2',
-    src: 'https://test-videos.co.uk/vids/elephantsdream/mp4/h264/360/Elephants_Dream_360_10s_1MB.mp4',
+    src: 'https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-floral-summery-dress-walking-in-a-meadow-51147-large.mp4',
     user: {
       name: 'beachvibes',
       avatar: 'https://i.pravatar.cc/150?u=beachvibes',
