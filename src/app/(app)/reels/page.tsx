@@ -20,9 +20,7 @@ export default function ReelsPage() {
     const container = containerRef.current;
     if (container) {
       const handleWheel = (e: WheelEvent) => {
-        // Prevent default browser wheel behavior (like zooming or scrolling the page)
         e.preventDefault();
-        // Scroll by one viewport height
         container.scrollBy({ 
           top: e.deltaY > 0 ? container.clientHeight : -container.clientHeight, 
           behavior: 'smooth' 
@@ -35,17 +33,15 @@ export default function ReelsPage() {
   }, []);
 
   return (
-    <div className="relative h-screen flex justify-center items-center bg-black overflow-hidden">
-      <div 
-        ref={containerRef}
-        className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth"
-      >
+    <div className="h-screen w-full flex justify-center bg-black overflow-hidden">
+        <div 
+          ref={containerRef}
+          className="relative h-full w-full max-w-[450px] overflow-y-auto snap-y snap-mandatory scroll-smooth"
+        >
         {dummyVideos.map((video) => (
-          <div key={video.id} className="h-full w-full snap-center flex items-center justify-center relative">
-             <div className="relative h-full w-full bg-black rounded-lg overflow-hidden shadow-2xl">
-              <VideoPlayer video={video} />
-            </div>
-          </div>
+          <section key={video.id} className="h-full w-full snap-start flex-shrink-0 relative">
+            <VideoPlayer video={video} />
+          </section>
         ))}
       </div>
     </div>
