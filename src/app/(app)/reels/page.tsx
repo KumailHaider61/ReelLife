@@ -20,8 +20,9 @@ export default function ReelsPage() {
   }, [user]);
 
   useEffect(() => {
+    // Create a looping list of videos for infinite scroll effect
     if (dummyVideos.length > 0) {
-        const extendedVideos = [...dummyVideos, ...dummyVideos, ...dummyVideos, ...dummyVideos, ...dummyVideos];
+        const extendedVideos = [...dummyVideos, ...dummyVideos, ...dummyVideos];
         setVideos(extendedVideos);
     }
   }, []);

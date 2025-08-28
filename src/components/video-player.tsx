@@ -14,16 +14,17 @@ interface VideoPlayerProps {
 export default function VideoPlayer({ video, isActive }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [isClient, setIsClient] = useState(false)
+ 
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   const togglePlay = () => {
-    if (!hasInteracted) {
-        setHasInteracted(true);
-    }
     const videoElement = videoRef.current;
     if (videoElement) {
       if (videoElement.paused) {
-        videoElement.play();
+        videoElement.play().catch(() => setIsPlaying(false));
       } else {
         videoElement.pause();
       }
@@ -39,35 +40,36 @@ export default function VideoPlayer({ video, isActive }: VideoPlayerProps) {
 
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
+    
+    // Attempt to play when the component becomes active
+    if (isActive) {
+        // We must have this check, otherwise the video will replay on every scroll
+        if (!isPlaying) {
+            videoElement.play().catch(() => setIsPlaying(false));
+        }
+    } else {
+        videoElement.pause();
+    }
 
     return () => {
       videoElement.removeEventListener('play', handlePlay);
-      videoElement.removeEventListener('pause', handlePause);
+      videoElement.removeEventListener('pause',handlePause);
     };
-  }, []);
-
-  useEffect(() => {
-    const videoElement = videoRef.current;
-    if (videoElement && hasInteracted) {
-        if (isActive) {
-            videoElement.play().catch(() => setIsPlaying(false));
-        } else {
-            videoElement.pause();
-        }
-    }
-  }, [isActive, hasInteracted]);
+  }, [isActive, isPlaying]);
 
 
   return (
     <div className="relative h-full w-full bg-black" onClick={togglePlay}>
-      <video
-        ref={videoRef}
-        src={video.src}
-        loop
-        playsInline
-        muted
-        className="h-full w-full object-contain"
-      />
+       {isClient && (
+        <video
+            ref={videoRef}
+            src={video.src}
+            loop
+            playsInline
+            muted
+            className="h-full w-full object-contain"
+        />
+       )}
       {!isPlaying && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none transition-opacity duration-300">
             <Play className="h-20 w-20 text-white/70 fill-white/70" />
