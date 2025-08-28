@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
 import { Heart, MessageCircle, Play, Pause } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -8,7 +8,9 @@ import { Button } from "./ui/button";
 
 export default function VideoPlayer({ video }: { video: Video }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
 
   const togglePlay = () => {
     if (videoRef.current) {
@@ -22,13 +24,41 @@ export default function VideoPlayer({ video }: { video: Video }) {
     }
   };
 
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    if (!videoElement) return;
+
+    const observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                videoElement.play().catch(() => {}); // Autoplay might be blocked
+                setIsPlaying(true);
+            } else {
+                videoElement.pause();
+                setIsPlaying(false);
+            }
+        },
+        {
+            threshold: 0.5, // 50% of the video is visible
+        }
+    );
+
+    observer.observe(videoElement);
+
+    return () => {
+        if (videoElement) {
+            observer.unobserve(videoElement);
+        }
+    };
+}, []);
+
+
   return (
-    <div className="relative h-full w-full" onClick={togglePlay}>
+    <div ref={containerRef} className="relative h-full w-full" onClick={togglePlay}>
       <video
         ref={videoRef}
         src={video.src}
         loop
-        autoPlay
         muted
         playsInline
         className="h-full w-full object-cover"
