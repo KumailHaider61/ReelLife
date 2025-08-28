@@ -2,27 +2,28 @@
 
 import { useRef, useState, useEffect } from "react";
 import type { Video } from "@/lib/types";
-import { Heart, MessageCircle, Play } from "lucide-react";
+import { Heart, MessageCircle, Play, Pause } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
 
 interface VideoPlayerProps {
     video: Video;
+    isActive: boolean;
 }
 
-export default function VideoPlayer({ video }: VideoPlayerProps) {
+export default function VideoPlayer({ video, isActive }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const observerRef = useRef<IntersectionObserver | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const togglePlay = () => {
+    if (!hasInteracted) {
+        setHasInteracted(true);
+    }
     const videoElement = videoRef.current;
     if (videoElement) {
       if (videoElement.paused) {
-        videoElement.play().catch(() => {
-            // Play was likely interrupted or blocked, ensure state is correct
-            setIsPlaying(false);
-        });
+        videoElement.play();
       } else {
         videoElement.pause();
       }
@@ -38,51 +39,37 @@ export default function VideoPlayer({ video }: VideoPlayerProps) {
 
     videoElement.addEventListener('play', handlePlay);
     videoElement.addEventListener('pause', handlePause);
-    
-    // Disconnect any previous observer
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-
-    observerRef.current = new IntersectionObserver(
-        (entries) => {
-            const entry = entries[0];
-            if (entry.isIntersecting) {
-                // Attempt to play, but catch errors silently.
-                // The isPlaying state will be managed by the event listeners.
-                videoElement.play().catch(() => {});
-            } else {
-                videoElement.pause();
-            }
-        },
-        { threshold: 0.8 } // 80% of the video must be visible to play
-    );
-
-    observerRef.current.observe(videoElement);
 
     return () => {
-      if (videoElement) {
-        videoElement.removeEventListener('play', handlePlay);
-        videoElement.removeEventListener('pause', handlePause);
-      }
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
+      videoElement.removeEventListener('play', handlePlay);
+      videoElement.removeEventListener('pause', handlePause);
     };
-  }, [video.src]);
+  }, []);
+
+  useEffect(() => {
+    const videoElement = videoRef.current;
+    if (videoElement && hasInteracted) {
+        if (isActive) {
+            videoElement.play().catch(() => setIsPlaying(false));
+        } else {
+            videoElement.pause();
+        }
+    }
+  }, [isActive, hasInteracted]);
+
 
   return (
-    <div className="relative h-full w-full" onClick={togglePlay}>
+    <div className="relative h-full w-full bg-black" onClick={togglePlay}>
       <video
         ref={videoRef}
         src={video.src}
         loop
         playsInline
-        muted // Muted is essential for autoplay in most browsers
-        className="h-full w-full object-cover"
+        muted
+        className="h-full w-full object-contain"
       />
       {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30 pointer-events-none transition-opacity duration-300">
             <Play className="h-20 w-20 text-white/70 fill-white/70" />
         </div>
       )}
@@ -94,6 +81,7 @@ export default function VideoPlayer({ video }: VideoPlayerProps) {
           </Avatar>
           <p className="font-semibold font-headline text-lg">{video.user.name}</p>
         </div>
+        <p className="mt-2 text-sm">{video.caption}</p>
       </div>
       <div className="absolute right-2 bottom-20 flex flex-col items-center gap-4 pointer-events-auto">
         <div className="flex flex-col items-center gap-1 text-white">

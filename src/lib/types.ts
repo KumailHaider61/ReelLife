@@ -12,6 +12,7 @@ export interface User {
 export interface Video {
   id: string;
   src: string;
+  caption: string;
   user: {
     name: string;
     avatar: string;
